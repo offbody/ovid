@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import SiteMotion from "./components/SiteMotion";
+import SiteMenu from "./components/SiteMenu";
 
 export const metadata: Metadata = {
   title: "Ovid Real Estate — Addis Ababa",
@@ -23,6 +24,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <SiteMotion />
+        <SiteMenu />
         {children}
       </body>
     </html>
