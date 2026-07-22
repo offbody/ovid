@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
+const SLIDE_DURATION = 8500;
+
 const slides = [
   {
     eyebrow: "Bole VIP Ovid Apartments",
@@ -48,30 +50,21 @@ const slides = [
 
 export default function HeroSlider() {
   const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   const goTo = useCallback((next: number) => {
     const normalized = (next + slides.length) % slides.length;
-    if (normalized === current) return;
-    setCurrent(normalized);
-  }, [current]);
+    setCurrent((value) => normalized === value ? value : normalized);
+  }, []);
 
   useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => goTo(current + 1), 7000);
-    return () => window.clearInterval(timer);
-  }, [current, goTo, paused]);
+    const timer = window.setTimeout(() => setCurrent((value) => (value + 1) % slides.length), SLIDE_DURATION);
+    return () => window.clearTimeout(timer);
+  }, [current]);
 
   const slide = slides[current];
 
   return (
-    <div
-      className="heroSlider"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
-    >
+    <div className="heroSlider">
       <div className="heroSlides" aria-hidden="true">
         {slides.map((item, index) => (
           <div

@@ -118,8 +118,6 @@ export default function DevelopmentsRail({ projects }: { projects: Project[] }) 
             velocity: 0,
             moved: false,
           };
-          setDragging(true);
-          rail.setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event) => {
           const rail = railRef.current;
@@ -131,7 +129,16 @@ export default function DevelopmentsRail({ projects }: { projects: Project[] }) 
           pointer.current.velocity = pointer.current.velocity * 0.62 + instantVelocity * 0.38;
           pointer.current.lastX = event.clientX;
           pointer.current.lastTime = now;
-          if (Math.abs(event.clientX - pointer.current.x) > 5) pointer.current.moved = true;
+          const totalDistance = Math.abs(event.clientX - pointer.current.x);
+          if (!pointer.current.moved && totalDistance <= 9) {
+            pointer.current.velocity = 0;
+            return;
+          }
+          if (!pointer.current.moved) {
+            pointer.current.moved = true;
+            setDragging(true);
+            rail.setPointerCapture(event.pointerId);
+          }
           rail.scrollLeft -= delta;
         }}
         onPointerUp={(event) => {
