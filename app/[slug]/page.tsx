@@ -41,15 +41,78 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <section className="detailIntro sectionPad">
         <p className="sectionKicker">The project</p>
         <h2>{project.summary}</h2>
+        <div className="narrativeCopy">
+          {project.narrative.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </div>
       </section>
 
+      <section className="projectStats" aria-label={`${project.name} project facts`}>
+        {project.stats.map((stat, i) => (
+          <div key={stat.label}><span>0{i + 1} / {stat.label}</span><strong>{stat.value}</strong></div>
+        ))}
+      </section>
+
+      {project.video && (
+        <section className="projectFilm">
+          <video autoPlay muted loop playsInline controls preload="metadata" poster={project.image} aria-label={`${project.name} project film`}>
+            <source src={project.video} type="video/mp4" />
+          </video>
+          <span>Project film / {project.name}</span>
+        </section>
+      )}
+
       <section className="featureSection sectionPad">
-        <div className="featureImage"><img src={project.image} alt={`${project.name} view`} /></div>
+        <div className="featureImage"><img src={project.gallery[0] ?? project.image} alt={`${project.name} architectural view`} /></div>
         <div className="featureCopy">
           <p className="sectionKicker">Made for everyday life</p>
           <h2>Architecture with a sense of place.</h2>
-          <ul>{project.features.map((feature, i) => <li key={feature}><span>0{i + 1}</span>{feature}</li>)}</ul>
+          <ul>{project.features.map((feature, i) => <li key={feature}><span>{String(i + 1).padStart(2, "0")}</span>{feature}</li>)}</ul>
         </div>
+      </section>
+
+      <section className="projectGallery sectionPad">
+        <div className="sectionTopline darkLine">
+          <p className="sectionKicker">Spaces & perspectives</p>
+          <p>{String(project.gallery.length).padStart(2, "0")} images</p>
+        </div>
+        <div className="galleryGrid">
+          {project.gallery.map((image, i) => (
+            <figure key={`${project.slug}-${i}`}>
+              <img src={image} alt={`${project.name} ${i === 0 ? "residence" : `view ${i + 1}`}`} />
+              <figcaption>0{i + 1} / {i === 0 ? "Architecture" : i === 1 ? "Residence" : "Detail"}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="livingSection sectionPad">
+        <div className="livingIntro">
+          <p className="sectionKicker">Ways to live</p>
+          <h2>Homes shaped around the life inside them.</h2>
+        </div>
+        <div className="homeTypes">
+          {project.homeTypes.map((home, i) => (
+            <article key={home.name}>
+              <span>0{i + 1}</span>
+              <h3>{home.name}</h3>
+              <p>{home.detail}</p>
+              <a href={`mailto:info@ovid-group.com?subject=${encodeURIComponent(`${project.name} — ${home.name}`)}`}>Enquire &#8594;</a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="amenitySection sectionPad">
+        <p className="sectionKicker">Life beyond your front door</p>
+        <div className="amenityGrid">
+          {project.amenities.map((amenity, i) => <div key={amenity}><span>{String(i + 1).padStart(2, "0")}</span><strong>{amenity}</strong></div>)}
+        </div>
+      </section>
+
+      <section className="viewingCta sectionPad">
+        <p className="sectionKicker">Private appointments</p>
+        <h2>Experience<br /><em>{project.name}.</em></h2>
+        <a href={`mailto:info@ovid-group.com?subject=${encodeURIComponent(`Viewing request — ${project.name}`)}`}>Book a private viewing <span>&#8594;</span></a>
       </section>
 
       <Link className="nextProject" href={`/${next.slug}`}>

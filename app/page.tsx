@@ -71,9 +71,9 @@ export default function Home() {
       <section className="projects sectionPad" id="projects">
         <div className="sectionTopline">
           <p className="sectionKicker">Selected developments</p>
-          <p>05 projects / Ethiopia</p>
+          <p>Drag to explore &nbsp; &#8594;</p>
         </div>
-        <div className="projectList">
+        <div className="projectRail" aria-label="Ovid developments">
           {projects.map((project, index) => (
             <Link className="projectCard" href={`/${project.slug}`} key={project.slug}>
               <figure>
