@@ -110,6 +110,7 @@ export default function DevelopmentsRail({ projects }: { projects: Project[] }) 
           const rail = railRef.current;
           if (!rail || event.button !== 0) return;
           stopMomentum();
+          delete rail.dataset.suppressNavigation;
           pointer.current = {
             down: true,
             x: event.clientX,
@@ -137,6 +138,7 @@ export default function DevelopmentsRail({ projects }: { projects: Project[] }) 
           if (!pointer.current.moved) {
             pointer.current.moved = true;
             setDragging(true);
+            rail.dataset.suppressNavigation = "true";
             rail.setPointerCapture(event.pointerId);
           }
           rail.scrollLeft -= delta;
@@ -147,11 +149,13 @@ export default function DevelopmentsRail({ projects }: { projects: Project[] }) 
           const rail = railRef.current;
           if (rail?.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
           startMomentum();
+          if (rail) window.setTimeout(() => delete rail.dataset.suppressNavigation, 80);
         }}
         onPointerCancel={() => {
           pointer.current.down = false;
           setDragging(false);
           stopMomentum();
+          if (railRef.current) delete railRef.current.dataset.suppressNavigation;
         }}
         onClickCapture={(event) => {
           if (pointer.current.moved) {

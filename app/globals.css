@@ -12,7 +12,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--ink); }
 body { margin: 0; color: var(--ink); background: var(--ivory); font-family: "Manrope", "Helvetica Neue", Helvetica, Arial, sans-serif; }
-body.isLoading { overflow: hidden; }
+body.isLoading, body.isTransitioning { overflow: hidden; }
 a { color: inherit; text-decoration: none; }
 img { display: block; width: 100%; }
 ::selection { background: var(--ochre); color: var(--ivory); }
@@ -25,6 +25,16 @@ img { display: block; width: 100%; }
 .loaderFoot strong { font-family: "Noto Serif Display", Georgia, serif; font-size: clamp(54px, 9vw, 124px); font-weight: 400; letter-spacing: -.05em; line-height: .72; }
 .loaderProgress { position: absolute; left: 5.25vw; right: 5.25vw; bottom: 5.25vw; height: 1px; background: rgba(242,237,227,.22); overflow: hidden; }
 .loaderProgress span { display: block; width: 100%; height: 100%; background: var(--ivory); transform-origin: left; transition: transform .12s linear; }
+
+.pageTransition { position: fixed; z-index: 950; inset: 0; padding: 5.25vw; color: var(--ivory); background: var(--ink); display: flex; align-items: center; justify-content: center; pointer-events: none; transform: translateY(101%); transition: none; will-change: transform; }
+.pageTransition::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--ochre); box-shadow: 0 0 24px rgba(183,120,54,.45); }
+.pageTransition.is-covering { pointer-events: auto; transform: translateY(0); transition: transform .72s cubic-bezier(.76,0,.24,1); }
+.pageTransition.is-revealing { pointer-events: auto; transform: translateY(-101%); transition: transform .9s cubic-bezier(.76,0,.24,1); }
+.pageTransitionBrand { font-family: "Noto Serif Display", Georgia, serif; font-size: clamp(44px, 7vw, 96px); font-weight: 400; letter-spacing: .06em; line-height: .8; opacity: 0; transform: translateY(18px); transition: opacity .35s .3s ease, transform .5s .25s cubic-bezier(.16,1,.3,1); }
+.pageTransitionBrand span { display: block; margin-top: 18px; font-family: "Manrope", sans-serif; font-size: 9px; letter-spacing: .42em; }
+.pageTransition p { position: absolute; left: 5.25vw; bottom: 5.25vw; margin: 0; font-size: 9px; letter-spacing: .22em; text-transform: uppercase; opacity: 0; transition: opacity .35s .32s ease; }
+.pageTransition.is-covering .pageTransitionBrand, .pageTransition.is-covering p { opacity: 1; transform: translateY(0); }
+.pageTransition.is-revealing .pageTransitionBrand, .pageTransition.is-revealing p { opacity: 0; transition-delay: 0s; }
 
 .hero, .detailHero { min-height: 100svh; position: relative; color: var(--ivory); background-size: cover; background-position: center; overflow: hidden; }
 .heroShade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,9,.9) 0%, rgba(10,10,9,.7) 38%, rgba(10,10,9,.12) 69%, rgba(10,10,9,.18) 100%); }

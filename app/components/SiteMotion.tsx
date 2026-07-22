@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 const revealSelector = [
   ".intro > .sectionKicker",
@@ -29,8 +29,13 @@ const revealSelector = [
 
 export default function SiteMotion() {
   const pathname = usePathname();
+  const router = useRouter();
   const [progress, setProgress] = useState(0);
   const [loaderVisible, setLoaderVisible] = useState(true);
+  const [transitionStage, setTransitionStage] = useState<"idle" | "covering" | "revealing">("idle");
+  const stageRef = useRef<"idle" | "covering" | "revealing">("idle");
+  const pendingPath = useRef<string | null>(null);
+  const previousPath = useRef(pathname);
 
   useEffect(() => {
     document.body.classList.add("isLoading");
@@ -63,6 +68,65 @@ export default function SiteMotion() {
   }, []);
 
   useEffect(() => {
+    const handleInternalLink = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest<HTMLAnchorElement>("a[href]");
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
+      const rail = anchor.closest<HTMLElement>(".projectRail");
+      if (rail?.dataset.suppressNavigation === "true") {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
+      const destination = new URL(anchor.href, window.location.href);
+      if (destination.origin !== window.location.origin) return;
+      if (destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      if (stageRef.current !== "idle") return;
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        router.push(`${destination.pathname}${destination.search}${destination.hash}`);
+        return;
+      }
+
+      pendingPath.current = `${destination.pathname}${destination.search}${destination.hash}`;
+      stageRef.current = "covering";
+      setTransitionStage("covering");
+      document.body.classList.add("isTransitioning");
+      window.setTimeout(() => {
+        if (pendingPath.current) router.push(pendingPath.current);
+      }, 720);
+    };
+
+    document.addEventListener("click", handleInternalLink, true);
+    return () => document.removeEventListener("click", handleInternalLink, true);
+  }, [router]);
+
+  useEffect(() => {
+    if (pathname === previousPath.current) return;
+    previousPath.current = pathname;
+    if (!pendingPath.current) return;
+
+    stageRef.current = "revealing";
+    setTransitionStage("revealing");
+    const timer = window.setTimeout(() => {
+      stageRef.current = "idle";
+      pendingPath.current = null;
+      setTransitionStage("idle");
+      document.body.classList.remove("isTransitioning");
+    }, 920);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
+
+  useEffect(() => {
     if (loaderVisible) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const elements = Array.from(document.querySelectorAll<HTMLElement>(revealSelector));
@@ -89,13 +153,19 @@ export default function SiteMotion() {
   }, [loaderVisible, pathname]);
 
   return (
-    <div className={`siteLoader${loaderVisible ? " isVisible" : " isHidden"}`} aria-hidden={!loaderVisible}>
-      <div className="loaderMark">OVID <span>REAL ESTATE</span></div>
-      <div className="loaderFoot">
-        <span>Building tomorrow’s Addis</span>
-        <strong>{String(progress).padStart(3, "0")}%</strong>
+    <>
+      <div className={`siteLoader${loaderVisible ? " isVisible" : " isHidden"}`} aria-hidden={!loaderVisible}>
+        <div className="loaderMark">OVID <span>REAL ESTATE</span></div>
+        <div className="loaderFoot">
+          <span>Building tomorrow’s Addis</span>
+          <strong>{String(progress).padStart(3, "0")}%</strong>
+        </div>
+        <div className="loaderProgress"><span style={{ transform: `scaleX(${progress / 100})` }} /></div>
       </div>
-      <div className="loaderProgress"><span style={{ transform: `scaleX(${progress / 100})` }} /></div>
-    </div>
+      <div className={`pageTransition is-${transitionStage}`} aria-hidden="true">
+        <div className="pageTransitionBrand">OVID <span>REAL ESTATE</span></div>
+        <p>Spaces for life</p>
+      </div>
+    </>
   );
 }
