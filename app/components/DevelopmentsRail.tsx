@@ -6,9 +6,11 @@ import type { Project } from "../projects";
 
 export default function DevelopmentsRail({ projects }: { projects: Project[] }) {
   const railRef = useRef<HTMLDivElement>(null);
-  const pointer = useRef({ down: false, x: 0, scroll: 0, moved: false });
+  const pointer = useRef({ down: false, x: 0, lastX: 0, lastTime: 0, velocity: 0, moved: false });
+  const momentumFrame = useRef<number | null>(null);
   const [active, setActive] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [gliding, setGliding] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
 
   const updatePosition = useCallback(() => {
@@ -33,8 +35,46 @@ export default function DevelopmentsRail({ projects }: { projects: Project[] }) 
   useEffect(() => {
     updatePosition();
     window.addEventListener("resize", updatePosition);
-    return () => window.removeEventListener("resize", updatePosition);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      if (momentumFrame.current) window.cancelAnimationFrame(momentumFrame.current);
+    };
   }, [updatePosition]);
+
+  const stopMomentum = () => {
+    if (momentumFrame.current) window.cancelAnimationFrame(momentumFrame.current);
+    momentumFrame.current = null;
+    setGliding(false);
+  };
+
+  const startMomentum = () => {
+    const rail = railRef.current;
+    if (!rail || Math.abs(pointer.current.velocity) < 0.04) {
+      setGliding(false);
+      return;
+    }
+
+    setGliding(true);
+    let velocity = pointer.current.velocity;
+    let previousTime = performance.now();
+
+    const glide = (time: number) => {
+      const frameTime = Math.min(32, time - previousTime);
+      previousTime = time;
+      rail.scrollLeft += velocity * frameTime;
+      velocity *= Math.pow(0.94, frameTime / 16.67);
+
+      const atBoundary = rail.scrollLeft <= 0 || rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1;
+      if (Math.abs(velocity) < 0.025 || atBoundary) {
+        momentumFrame.current = null;
+        setGliding(false);
+        return;
+      }
+      momentumFrame.current = window.requestAnimationFrame(glide);
+    };
+
+    momentumFrame.current = window.requestAnimationFrame(glide);
+  };
 
   const move = (direction: -1 | 1) => {
     const rail = railRef.current;
@@ -62,32 +102,49 @@ export default function DevelopmentsRail({ projects }: { projects: Project[] }) 
       </div>
 
       <div
-        className={`projectRail${dragging ? " isDragging" : ""}`}
+        className={`projectRail${dragging || gliding ? " isDragging" : ""}`}
         aria-label="Ovid developments"
         ref={railRef}
         onScroll={updatePosition}
         onPointerDown={(event) => {
           const rail = railRef.current;
-          if (!rail) return;
-          pointer.current = { down: true, x: event.clientX, scroll: rail.scrollLeft, moved: false };
+          if (!rail || event.button !== 0) return;
+          stopMomentum();
+          pointer.current = {
+            down: true,
+            x: event.clientX,
+            lastX: event.clientX,
+            lastTime: performance.now(),
+            velocity: 0,
+            moved: false,
+          };
           setDragging(true);
           rail.setPointerCapture(event.pointerId);
         }}
         onPointerMove={(event) => {
           const rail = railRef.current;
           if (!rail || !pointer.current.down) return;
-          const delta = event.clientX - pointer.current.x;
-          if (Math.abs(delta) > 5) pointer.current.moved = true;
-          rail.scrollLeft = pointer.current.scroll - delta;
+          const now = performance.now();
+          const delta = event.clientX - pointer.current.lastX;
+          const elapsed = Math.max(8, now - pointer.current.lastTime);
+          const instantVelocity = -delta / elapsed;
+          pointer.current.velocity = pointer.current.velocity * 0.62 + instantVelocity * 0.38;
+          pointer.current.lastX = event.clientX;
+          pointer.current.lastTime = now;
+          if (Math.abs(event.clientX - pointer.current.x) > 5) pointer.current.moved = true;
+          rail.scrollLeft -= delta;
         }}
         onPointerUp={(event) => {
           pointer.current.down = false;
           setDragging(false);
-          railRef.current?.releasePointerCapture(event.pointerId);
+          const rail = railRef.current;
+          if (rail?.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
+          startMomentum();
         }}
         onPointerCancel={() => {
           pointer.current.down = false;
           setDragging(false);
+          stopMomentum();
         }}
         onClickCapture={(event) => {
           if (pointer.current.moved) {

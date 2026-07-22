@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const slides = [
   {
@@ -48,16 +48,11 @@ const slides = [
 
 export default function HeroSlider() {
   const [current, setCurrent] = useState(0);
-  const [previous, setPrevious] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
-  const clearPrevious = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const goTo = useCallback((next: number) => {
     const normalized = (next + slides.length) % slides.length;
     if (normalized === current) return;
-    setPrevious(current);
-    if (clearPrevious.current) clearTimeout(clearPrevious.current);
-    clearPrevious.current = setTimeout(() => setPrevious(null), 1500);
     setCurrent(normalized);
   }, [current]);
 
@@ -66,10 +61,6 @@ export default function HeroSlider() {
     const timer = window.setInterval(() => goTo(current + 1), 7000);
     return () => window.clearInterval(timer);
   }, [current, goTo, paused]);
-
-  useEffect(() => () => {
-    if (clearPrevious.current) clearTimeout(clearPrevious.current);
-  }, []);
 
   const slide = slides[current];
 
@@ -81,17 +72,10 @@ export default function HeroSlider() {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <svg className="rippleDefs" aria-hidden="true">
-        <filter id="waterRipple">
-          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.035" numOctaves="2" seed="7" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="38" xChannelSelector="R" yChannelSelector="B" />
-        </filter>
-      </svg>
-
       <div className="heroSlides" aria-hidden="true">
         {slides.map((item, index) => (
           <div
-            className={`heroSlide${index === current ? " isActive" : ""}${index === previous ? " isPrevious" : ""}`}
+            className={`heroSlide${index === current ? " isActive" : ""}`}
             style={{ backgroundImage: `url(${item.image})` }}
             key={item.image}
           />
