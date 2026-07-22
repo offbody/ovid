@@ -268,7 +268,7 @@ footer { margin-top: 85px; padding-top: 22px; border-top: 1px solid var(--line);
   .heroSliderControls button { width: 56px; }
   .sectionPad { padding: 88px 24px; }
   .introGrid, .featureSection { grid-template-columns: 1fr; }
-  .projectRail { margin-right: -24px; padding-right: 24px; }
+  .projectRail { margin-right: -24px; padding-right: 24px; touch-action: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
   .projectCard, .projectCard:nth-child(even), .projectCard:nth-child(3), .projectCard:nth-child(5) { flex-basis: 72vw; margin-top: 0; }
   .projectCard figure, .projectCard:nth-child(even) figure, .projectCard:nth-child(3) figure { height: 82vw; }
   .featureImage { min-height: 70vw; }

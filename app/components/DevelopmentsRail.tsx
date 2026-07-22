@@ -123,6 +123,14 @@ export default function DevelopmentsRail({ projects }: { projects: Project[] }) 
         onPointerMove={(event) => {
           const rail = railRef.current;
           if (!rail || !pointer.current.down) return;
+          if (event.pointerType === "touch") {
+            if (Math.abs(event.clientX - pointer.current.x) > 9) {
+              pointer.current.moved = true;
+              rail.dataset.suppressNavigation = "true";
+              setDragging(true);
+            }
+            return;
+          }
           const now = performance.now();
           const delta = event.clientX - pointer.current.lastX;
           const elapsed = Math.max(8, now - pointer.current.lastTime);
@@ -148,14 +156,15 @@ export default function DevelopmentsRail({ projects }: { projects: Project[] }) 
           setDragging(false);
           const rail = railRef.current;
           if (rail?.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
-          startMomentum();
+          if (event.pointerType !== "touch") startMomentum();
           if (rail) window.setTimeout(() => delete rail.dataset.suppressNavigation, 80);
         }}
         onPointerCancel={() => {
           pointer.current.down = false;
           setDragging(false);
           stopMomentum();
-          if (railRef.current) delete railRef.current.dataset.suppressNavigation;
+          const rail = railRef.current;
+          if (rail) window.setTimeout(() => delete rail.dataset.suppressNavigation, 80);
         }}
         onClickCapture={(event) => {
           if (pointer.current.moved) {
