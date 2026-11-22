@@ -9,7 +9,7 @@ const slides = [
   {
     eyebrow: "Bole VIP Ovid Apartments",
     lines: ["Live above", "the ordinary."],
-    image: "https://ovid-realestates.com/wp-content/uploads/2024/04/OGGC-CLR_RND-1-1.jpg",
+    image: "/images/projects/ovid-gellan-gurra.webp",
     href: "#projects",
     cta: "Explore residences",
     facts: [["100%", "Completed"], ["3 km", "From airport"], ["Addis Ababa", "Ethiopia"]],
@@ -17,7 +17,7 @@ const slides = [
   {
     eyebrow: "Kings’ Towers / Project 03",
     lines: ["A new altitude", "for Addis."],
-    image: "https://ovid-realestates.com/wp-content/uploads/2024/02/Main-Header-01.webp",
+    image: "/images/projects/kings-towers.webp",
     href: "/kings-towers",
     cta: "Explore Kings’ Towers",
     facts: [["1,740", "Residences"], ["49,600 m²", "Site area"], ["2026", "Completion"]],
@@ -25,7 +25,7 @@ const slides = [
   {
     eyebrow: "Chaka Housing / Project 04",
     lines: ["A city within", "the forest."],
-    image: "https://ovid-realestates.com/wp-content/uploads/2024/02/video-cover.webp",
+    image: "/images/projects/chaka-housing.webp",
     href: "/chaka-housing",
     cta: "Explore Chaka Housing",
     facts: [["1,900", "Apartments"], ["9 ha", "Green setting"], ["2026", "Completion"]],
@@ -33,7 +33,7 @@ const slides = [
   {
     eyebrow: "African Heights / Project 02",
     lines: ["Life, composed", "above the city."],
-    image: "https://ovid-realestates.com/wp-content/uploads/2023/12/main-header-scaled.webp",
+    image: "/images/projects/african-heights.webp",
     href: "/african-heights",
     cta: "Explore African Heights",
     facts: [["324", "Apartments"], ["349", "Parking spaces"], ["2025", "Completion"]],
@@ -41,7 +41,7 @@ const slides = [
   {
     eyebrow: "Ovid Gellan Gurra / Project 05",
     lines: ["Where tomorrow", "thrives today."],
-    image: "https://ovid-realestates.com/wp-content/uploads/2024/04/OGGC-STANDARD-VR02-12-2048x1152.jpg",
+    image: "/images/projects/ovid-gellan-gurra-01.webp",
     href: "/ovid-gellan-gurra",
     cta: "Explore Gellan Gurra",
     facts: [["60,000", "Homes"], ["04", "Residence types"], ["Addis Ababa", "Ethiopia"]],
