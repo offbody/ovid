@@ -1,0 +1,103 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "../router";
+
+const SLIDE_DURATION = 8500;
+
+const slides = [
+  {
+    eyebrow: "Bole VIP Ovid Apartments",
+    lines: ["Live above", "the ordinary."],
+    image: "/images/projects/ovid-gellan-gurra.webp",
+    href: "#projects",
+    cta: "Explore residences",
+    facts: [["100%", "Completed"], ["3 km", "From airport"], ["Addis Ababa", "Ethiopia"]],
+  },
+  {
+    eyebrow: "Kings’ Towers / Project 03",
+    lines: ["A new altitude", "for Addis."],
+    image: "/images/projects/kings-towers.webp",
+    href: "/kings-towers",
+    cta: "Explore Kings’ Towers",
+    facts: [["1,740", "Residences"], ["49,600 m²", "Site area"], ["2026", "Completion"]],
+  },
+  {
+    eyebrow: "Chaka Housing / Project 04",
+    lines: ["A city within", "the forest."],
+    image: "/images/projects/chaka-housing.webp",
+    href: "/chaka-housing",
+    cta: "Explore Chaka Housing",
+    facts: [["1,900", "Apartments"], ["9 ha", "Green setting"], ["2026", "Completion"]],
+  },
+  {
+    eyebrow: "African Heights / Project 02",
+    lines: ["Life, composed", "above the city."],
+    image: "/images/projects/african-heights.webp",
+    href: "/african-heights",
+    cta: "Explore African Heights",
+    facts: [["324", "Apartments"], ["349", "Parking spaces"], ["2025", "Completion"]],
+  },
+  {
+    eyebrow: "Ovid Gellan Gurra / Project 05",
+    lines: ["Where tomorrow", "thrives today."],
+    image: "/images/projects/ovid-gellan-gurra-01.webp",
+    href: "/ovid-gellan-gurra",
+    cta: "Explore Gellan Gurra",
+    facts: [["60,000", "Homes"], ["04", "Residence types"], ["Addis Ababa", "Ethiopia"]],
+  },
+] as const;
+
+export default function HeroSlider() {
+  const [current, setCurrent] = useState(0);
+
+  const goTo = useCallback((next: number) => {
+    const normalized = (next + slides.length) % slides.length;
+    setCurrent((value) => normalized === value ? value : normalized);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCurrent((value) => (value + 1) % slides.length), SLIDE_DURATION);
+    return () => window.clearTimeout(timer);
+  }, [current]);
+
+  const slide = slides[current];
+
+  return (
+    <div className="heroSlider">
+      <div className="heroSlides" aria-hidden="true">
+        {slides.map((item, index) => (
+          <div
+            className={`heroSlide${index === current ? " isActive" : ""}`}
+            style={{ backgroundImage: `url(${item.image})` }}
+            key={item.image}
+          />
+        ))}
+      </div>
+      <div className="heroShade" />
+
+      <div className="homeHeroContent" key={`content-${current}`}>
+        <p className="eyebrow">{slide.eyebrow}</p>
+        <h1 className="heroTitle">
+          <span>{slide.lines[0]}</span>
+          <span><em>{slide.lines[1]}</em></span>
+        </h1>
+        <Link className="textCta" href={slide.href}>
+          {slide.cta} <span aria-hidden="true">&#8594;</span>
+        </Link>
+      </div>
+
+      <div className="homeHeroFacts" aria-label="Featured project facts" key={`facts-${current}`}>
+        {slide.facts.map(([value, label]) => (
+          <div key={label}><span>{label}</span><strong>{value}</strong></div>
+        ))}
+      </div>
+
+      <div className="heroSliderControls" aria-label="Featured projects slider">
+        <button type="button" onClick={() => goTo(current - 1)} aria-label="Previous featured project">&#8592;</button>
+        <span><strong>{String(current + 1).padStart(2, "0")}</strong> / {String(slides.length).padStart(2, "0")}</span>
+        <button type="button" onClick={() => goTo(current + 1)} aria-label="Next featured project">&#8594;</button>
+      </div>
+    </div>
+  );
+}
