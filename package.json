@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "postbuild": "node scripts/sync-static-output.mjs",
     "preview": "vite preview",
     "test": "npm run build"
   },

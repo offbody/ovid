@@ -5,10 +5,9 @@ export default defineConfig({
   plugins: [react()],
   server: { host: "127.0.0.1", port: 5173 },
   preview: { host: "127.0.0.1", port: 4173 },
-  // Timeweb's React preset publishes `build` by default. Keep the Vite
-  // artifact there so a successful build is also the published artifact.
+  // Keep Vite's standard artifact in dist; postbuild mirrors it to build for
+  // hosting presets that use the Create React App output directory.
   build: {
-    outDir: "build",
-    emptyOutDir: false,
+    outDir: "dist",
   },
 });
